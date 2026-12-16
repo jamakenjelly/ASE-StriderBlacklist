@@ -1,0 +1,6 @@
+{
+  "FullName": "StriderBlacklist",
+  "Description": "Controls what an allow-listed dino (default: Tek Strider) is allowed to keep from harvesting. Create a folder in the dino's inventory (default 'harvest') and drag in one of each resource you want KEPT - everything else is blocked before it enters the inventory, with a periodic sweep as a backstop. Note the folder is a KEEP list, not a block list. Fails safe: no folder or an empty folder does nothing, and items in the folder, equipped items, blueprints and engrams are never removed.",
+  "Version": 1.0,
+  "MinApiVersion": 3.56
+}

@@ -1,0 +1,115 @@
+// StriderBlacklist - commented reference config.
+//
+// This file is DOCUMENTATION ONLY. The plugin reads config.json, which
+// cannot contain comments. Copy values across by hand.
+//
+// ---------------------------------------------------------------------
+// HOW IT WORKS
+// ---------------------------------------------------------------------
+// 1. Create a folder inside the dino's own inventory, named FolderName
+//    below (default "harvest") using ARK's "New Folder" button.
+// 2. Drag ONE of each resource you want the dino to KEEP into that folder.
+// 3. Anything else it harvests is refused before it enters the inventory.
+//
+// NOTE ON THE NAME: despite "Blacklist", the folder is a KEEP LIST
+// (a whitelist). You list what you want kept, not what you want blocked.
+// Everything not listed is what gets blocked.
+//
+// The items you drag in STAY in the folder and are never consumed or
+// removed - they are the configuration itself.
+{
+    "StriderBlacklist": {
+
+        // Master switch. false = the plugin does nothing at all.
+        "Enabled": true,
+
+        // Name of the folder to look for inside the dino's inventory.
+        // Case-insensitive. Must match exactly otherwise (no spaces).
+        "FolderName": "harvest",
+
+        // true  = log what WOULD be removed, remove nothing.
+        // false = actually remove.
+        // Ships false now that it is verified. Set true again if you ever
+        // change the folder setup and want to re-check before it acts.
+        "DryRun": false,
+
+        // Refuse non-whitelisted items BEFORE they enter the inventory,
+        // rather than only removing them afterwards.
+        //
+        // CONFIRMED WORKING on this cluster - the log line
+        // "blocking via IncrementItemTemplateQuantity" proves harvesting
+        // goes through that path. Leave this on: nothing is created and
+        // nothing is destroyed, which is strictly safer than removal.
+        "BlockOnAdd": true,
+
+        // How often the backstop sweep runs, in seconds. The sweep only
+        // matters for items that got in some other way; with BlockOnAdd
+        // working it will usually find nothing. Lower = more responsive,
+        // higher = less work on a busy server.
+        "CheckIntervalSeconds": 5.0,
+
+        // Logs folder status per dino and each removal. Useful while
+        // setting up; turn off once you are happy to keep the log quiet.
+        "LogDecisions": true,
+
+        // WHICH DINOS THIS APPLIES TO.
+        //
+        // Works for ANY dino, not just the Strider - add as many blueprint
+        // paths as you like and each one is filtered independently, using
+        // its OWN inventory folder. A Doedicurus with a "harvest" folder
+        // containing Stone keeps only stone; a Therizinosaur with Wood in
+        // its folder keeps only wood. Nothing is Strider-specific except
+        // the default entry below.
+        //
+        // Matched by resolved class POINTER, never by reading a name off a
+        // live object - that call has crashed this server before.
+        //
+        // Examples (uncomment / add as needed):
+        //   "Blueprint'/Game/PrimalEarth/Dinos/Doedicurus/Doed_Character_BP.Doed_Character_BP'"
+        //   "Blueprint'/Game/PrimalEarth/Dinos/Therizinosaurus/Therizino_Character_BP.Therizino_Character_BP'"
+        //   "Blueprint'/Game/PrimalEarth/Dinos/Ankylo/Ankylo_Character_BP.Ankylo_Character_BP'"
+        //   "Blueprint'/Game/PrimalEarth/Dinos/Mammoth/Mammoth_Character_BP.Mammoth_Character_BP'"
+        //   "Blueprint'/Game/PrimalEarth/Dinos/Beaver/Beaver_Character_BP.Beaver_Character_BP'"
+        //   "Blueprint'/Game/Extinction/Dinos/Gacha/Gacha_Character_BP.Gacha_Character_BP'"
+        //
+        // A path that will not resolve is reported in the log with both
+        // forms it tried, so a typo is obvious rather than silent.
+        "AllowedDinoClasses": [
+            "Blueprint'/Game/Genesis2/Dinos/TekStrider/TekStrider_Character_BP.TekStrider_Character_BP'"
+        ],
+
+        // DIAGNOSTIC ONLY - leave false.
+        //
+        // Logs what ARK's harvest-damage call looks like, to investigate
+        // whether harvesting damage could be suppressed so nodes are not
+        // destroyed at all. That was tested and ABANDONED: ARK attributes a
+        // dino's harvest to its OWNER'S player controller, identical to a
+        // player swinging a tool, so there is no reliable way to tell them
+        // apart. Suppressing damage would have risked breaking other
+        // players' harvesting server-wide.
+        //
+        // Consequence worth knowing: the dino still walks to bushes and
+        // hits them. Only the ITEMS are filtered - the foliage is still
+        // destroyed. Stopping that needs a Blueprint mod, not a plugin.
+        "ProbeHarvestDamage": false,
+
+        // Cap on probe log lines, so the diagnostic above can never spam
+        // the log. Irrelevant while ProbeHarvestDamage is false.
+        "ProbeMaxLines": 40
+    }
+}
+
+// ---------------------------------------------------------------------
+// SAFETY RULES (built in, not configurable)
+// ---------------------------------------------------------------------
+// This plugin can remove items, so these are deliberately not optional:
+//
+//   * No folder           -> does nothing. A dino whose owner has not set
+//                            this up is never touched.
+//   * Empty folder        -> does nothing. "Keep nothing" is never read as
+//                            "delete everything".
+//   * Items in the folder -> never removed. They are the configuration.
+//   * Equipped items      -> never removed. That is the saddle or the
+//                            Strider's drill/cannon attachment.
+//   * Blueprints, engrams -> never removed.
+//   * Only dinos on AllowedDinoClasses are considered at all.

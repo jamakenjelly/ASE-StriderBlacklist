@@ -1,0 +1,15 @@
+{
+    "StriderBlacklist": {
+        "Enabled": true,
+        "FolderName": "harvest",
+        "DryRun": false,
+        "BlockOnAdd": true,
+        "CheckIntervalSeconds": 5.0,
+        "LogDecisions": true,
+        "AllowedDinoClasses": [
+            "Blueprint'/Game/Genesis2/Dinos/TekStrider/TekStrider_Character_BP.TekStrider_Character_BP'"
+        ],
+        "ProbeHarvestDamage": false,
+        "ProbeMaxLines": 40
+    }
+}
